@@ -1,7 +1,9 @@
 from astrbot.api.event import filter, AstrMessageEvent, MessageEventResult
 from astrbot.api.star import Context, Star, register
 from astrbot.api import logger
-
+from astrbot.api.message_components import At, Plain
+from requests import get
+import asyncio
 @register("helloworld", "YourName", "一个简单的 Hello World 插件", "1.0.0")
 class MyPlugin(Star):
     def __init__(self, context: Context):
@@ -22,3 +24,46 @@ class MyPlugin(Star):
 
     async def terminate(self):
         """可选择实现异步的插件销毁方法，当插件被卸载/停用时会调用。"""
+
+
+    def fetch_text(self,level:str):
+        rsp = get(f"https://caonima.de/api.php?level={level}")
+        rsp.encoding = "utf-8"
+        return rsp.text
+      
+
+    @filter.command("大骂")
+    async def insult_max(self,event:AstrMessageEvent):
+        """大骂一个人"""
+        target_qq = [comp.qq for comp in event.message_obj.message
+                     if isinstance(comp,At)] 
+    
+        chain = []
+        text = await asyncio.to_thread(self.fetch_text, "max")
+        for obj in target_qq:
+            chain.append(At(qq = obj))
+            chain.append(Plain(" "))
+
+        chain.append(Plain(text))
+        reply_msg = event.chain_result(chain)
+        
+        yield reply_msg
+
+
+    @filter.command("小骂")
+    async def insult_min(self,event:AstrMessageEvent):
+        """小骂一个人"""
+        target_qq = [comp.qq for comp in event.message_obj.message 
+                     if isinstance(comp,At)]
+
+        chain = []
+        text = await asyncio.to_thread(self.fetch_text, "min")
+        for obj in target_qq:
+            chain.append(At(qq = obj))
+            chain.append(Plain(" "))
+
+        chain.append(Plain(text))
+        reply_msg = event.chain_result(chain)
+        
+        yield reply_msg
+        
