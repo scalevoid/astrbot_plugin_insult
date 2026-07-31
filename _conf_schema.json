@@ -1,0 +1,7 @@
+{
+  "whitelist": {
+    "description": "名单，名单中的人不会被骂（填写QQ号）",
+    "type": "list",
+    "default": []
+  }
+}

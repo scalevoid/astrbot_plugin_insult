@@ -3,13 +3,14 @@ import httpx
 
 from astrbot.api.event import filter, AstrMessageEvent
 from astrbot.api.star import Context, Star
-from astrbot.api import logger
+from astrbot.api import AstrBotConfig, logger
 from astrbot.api.message_components import At, Plain
 
 
 class MyPlugin(Star):
-    def __init__(self, context: Context):
+    def __init__(self, context: Context, config: AstrBotConfig = None):
         super().__init__(context)
+        self.config = config if config else {}
 
     async def fetch_text(self, level: str) -> str:
         try:
@@ -42,7 +43,12 @@ class MyPlugin(Star):
                 break
         count = min(count, 5)
 
-        target_qq = [comp.qq for comp in event.message_obj.message[1:] if isinstance(comp, At) and str(comp.qq) != "3546167537"]
+        whitelist = [str(q) for q in self.config.get("whitelist", [])]
+        target_qq = [
+            comp.qq
+            for comp in event.message_obj.message[1:]
+            if isinstance(comp, At) and str(comp.qq) not in whitelist
+        ]
 
         for _ in range(count):
             chain = []
